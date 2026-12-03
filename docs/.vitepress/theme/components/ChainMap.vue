@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { stages, countPrefix } from '../../course'
+import { stages, countPrefix, doneAll, totalAll } from '../../course'
 
 const counts = ref<Record<string, number>>({})
+const done = ref(0)
+const all = totalAll()
 
 function refresh() {
   const next: Record<string, number> = {}
   for (const s of stages) next[s.key] = countPrefix(s.key)
   counts.value = next
+  done.value = doneAll()
 }
 
 onMounted(() => {
@@ -28,142 +31,148 @@ function pct(s: { total: number; key: string }) {
 
 <template>
   <div class="chain">
-    <template v-for="(s, i) in stages" :key="s.key">
-      <a :href="s.link" class="chain-node" :class="{ 'not-ready': !s.ready, entry: s.num === '00' }" :style="{ '--c': s.color }">
-        <div class="chain-num">{{ s.num }}</div>
-        <div class="chain-title">{{ s.title }}</div>
-        <div class="chain-short">{{ s.short }}</div>
-        <div class="chain-foot">
-          <span v-if="s.ready" class="chain-progress">
-            <span class="chain-bar"><span class="chain-bar-in" :style="{ width: pct(s) + '%' }"></span></span>
-            <span>{{ counts[s.key] || 0 }}/{{ s.total }}</span>
-          </span>
-          <span v-else class="chain-badge">编写中</span>
-        </div>
-      </a>
-      <span v-if="i < stages.length - 1" class="chain-arrow" aria-hidden="true">
-        <svg width="28" height="12" viewBox="0 0 28 12" fill="none">
-          <path d="M0 6h25M20 1l6 5-6 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
+    <div class="total">
+      <span class="t-label">学习进度</span>
+      <span class="t-track"><span class="t-fill" :style="{ width: (all ? Math.round((done / all) * 100) : 0) + '%' }"></span></span>
+      <span class="t-num">{{ done }} / {{ all }}</span>
+    </div>
+    <a
+      v-for="s in stages"
+      :key="s.key"
+      :href="s.link"
+      class="row"
+      :class="{ 'not-ready': !s.ready }"
+      :style="{ '--c': s.color }"
+    >
+      <span class="bar" aria-hidden="true"></span>
+      <span class="num">{{ s.num }}</span>
+      <span class="title">{{ s.title }}</span>
+      <span class="short">{{ s.short }}</span>
+      <span class="foot">
+        <span v-if="s.ready" class="prog">
+          <span class="track"><span class="fill" :style="{ width: pct(s) + '%' }"></span></span>
+          <span class="tally">{{ counts[s.key] || 0 }}/{{ s.total }}</span>
+        </span>
+        <span v-else class="badge">编写中</span>
       </span>
-    </template>
+    </a>
   </div>
 </template>
 
 <style scoped>
 .chain {
-  display: flex;
-  align-items: stretch;
-  gap: 6px;
+  border-top: 1px solid var(--vp-c-divider);
 }
-.chain-node {
-  flex: 1 1 0;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 18px 16px 14px;
-  background: var(--vp-c-bg);
-  border: 1px solid var(--vp-c-divider);
-  border-top: 3px solid var(--c);
-  border-radius: 10px;
-  color: inherit;
-  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-}
-.chain-node:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 28px -14px rgba(20, 20, 30, 0.25);
-  border-color: var(--c);
-}
-.chain-node.not-ready {
-  opacity: 0.7;
-}
-.chain-node.not-ready:hover {
-  opacity: 1;
-}
-.chain-node.entry {
-  flex: 0 0 128px;
-  border-top-style: dashed;
-  background: var(--vp-c-default-soft);
-}
-.chain-node.entry .chain-title {
-  font-size: 16px;
-}
-.chain-node.entry .chain-short {
-  font-size: 12px;
-}
-.chain-num {
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: var(--c);
-  font-variant-numeric: tabular-nums;
-}
-.chain-title {
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--vp-c-text-1);
-}
-.chain-short {
-  font-size: 13px;
-  line-height: 1.55;
-  color: var(--vp-c-text-2);
-  flex: 1;
-}
-.chain-foot {
+.total {
   display: flex;
   align-items: center;
-  min-height: 18px;
-  font-size: 12px;
+  gap: 12px;
+  padding: 12px 10px 12px 0;
+  font-size: 12.5px;
   color: var(--vp-c-text-3);
-}
-.chain-progress {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
   font-variant-numeric: tabular-nums;
 }
-.chain-bar {
-  width: 56px;
+.total .t-label {
+  letter-spacing: 0.1em;
+}
+.total .t-track {
+  flex: 1;
+  max-width: 220px;
   height: 4px;
   border-radius: 2px;
   background: var(--vp-c-divider);
   overflow: hidden;
 }
-.chain-bar-in {
+.total .t-fill {
+  display: block;
+  height: 100%;
+  background: var(--vp-c-brand-1);
+  transition: width 0.3s ease;
+}
+.total .t-num {
+  color: var(--vp-c-text-2);
+}
+.row {
+  display: grid;
+  grid-template-columns: 4px 44px 116px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 10px 15px 0;
+  border-bottom: 1px solid var(--vp-c-divider);
+  color: inherit;
+  transition: background 0.15s;
+}
+.row:hover {
+  background: var(--vp-c-brand-soft);
+}
+.row .bar {
+  width: 4px;
+  height: 22px;
+  background: var(--c);
+  border-radius: 2px;
+}
+.row .num {
+  font-family: var(--vp-font-family-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--vp-c-text-3);
+  font-variant-numeric: tabular-nums;
+}
+.row .title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--vp-c-text-1);
+}
+.row .short {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--vp-c-text-2);
+}
+.row .foot {
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--vp-c-text-3);
+  white-space: nowrap;
+}
+.row .prog {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.row .track {
+  width: 54px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--vp-c-divider);
+  overflow: hidden;
+}
+.row .fill {
   display: block;
   height: 100%;
   background: var(--c);
   transition: width 0.3s ease;
 }
-.chain-badge {
-  padding: 1px 8px;
+.row .badge {
+  padding: 1px 7px;
   border-radius: 999px;
   background: var(--vp-c-default-soft);
-  color: var(--vp-c-text-3);
 }
-.chain-arrow {
-  display: flex;
-  align-items: center;
-  color: var(--vp-c-text-3);
-  flex: 0 0 auto;
+.row.not-ready {
+  opacity: 0.72;
 }
-@media (max-width: 1100px) {
-  .chain {
-    flex-wrap: wrap;
+.row.not-ready:hover {
+  opacity: 1;
+}
+@media (max-width: 760px) {
+  .row {
+    grid-template-columns: 4px 32px minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 13px 6px 13px 0;
   }
-  .chain-node {
-    flex: 1 1 150px;
-  }
-  .chain-arrow {
+  .row .short {
     display: none;
   }
-}
-@media (max-width: 860px) {
-  .chain {
-    flex-direction: column;
-  }
-  .chain-arrow {
+  .row .track {
     display: none;
   }
 }
