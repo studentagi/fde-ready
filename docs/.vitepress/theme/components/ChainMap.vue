@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { withBase } from 'vitepress'
 import { stages } from '../../course'
 
 const brief: Record<string, string> = {
@@ -17,7 +18,7 @@ const brief: Record<string, string> = {
     <a
       v-for="s in stages"
       :key="s.key"
-      :href="s.link"
+      :href="withBase(s.link)"
       class="tile"
       :style="{ '--c': s.color }"
     >

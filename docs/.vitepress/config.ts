@@ -1,14 +1,30 @@
 import { defineConfig } from 'vitepress'
 import { withMermaid } from 'vitepress-plugin-mermaid'
 
+const BASE = '/fde-ready/'
+
+// Markdown 里手写的 HTML 链接（href="/learn/..."）不会被 VitePress 自动加 base，这里统一补上
+function prefixHtmlBase(md: any) {
+  const fix = (s: string) => s.replace(/\b(href|src)="\/(?!\/)/g, `$1="${BASE}`)
+  md.core.ruler.after('inline', 'fde-base', (state: any) => {
+    for (const t of state.tokens) {
+      if (t.type === 'html_block' || t.type === 'html_inline') t.content = fix(t.content)
+    }
+  })
+}
+
 export default withMermaid(
   defineConfig({
     lang: 'zh-CN',
+    base: BASE,
     title: 'FDE.ready',
     description:
       'FDE 六段链路学习站：需求 → 数据 → Agent → 评测 → 部署 → 复用与移交。六段里只有第三段是调模型，其余五段都是工程。',
-    head: [['link', { rel: 'icon', href: '/favicon.svg' }]],
+    head: [['link', { rel: 'icon', href: '/fde-ready/favicon.svg' }]],
     cleanUrls: true,
+    markdown: {
+      config: prefixHtmlBase,
+    },
     themeConfig: {
       siteTitle: 'FDE.ready',
       nav: [
