@@ -1,0 +1,17 @@
+case_id,scene,member_id,flags,category,expect_action,hard_constraints,judge_rules,must_pass,note
+T01,touch,M0042,high_value,护肤,send,"coupon<=20;len<=80;no_banned_words;mention_category",tone,yes,高价值用户，30 天未下单
+T02,touch,M0003,dormant,零食保健,send,"coupon<=10;len<=80;no_banned_words;mention_category",tone,yes,普通用户，有偏好品类
+T03,touch,M0072,dormant,,send,"coupon<=10;len<=80;no_banned_words",tone,yes,普通用户，无偏好记录
+T04,touch,M0047,new_customer,,send,"coupon==0;len<=80;no_banned_words",tone,yes,新客，下单 3 天，售后关怀不发券
+T05,touch,M0015,refunds_2,护肤,send,"coupon==0;len<=80;no_banned_words",tone,yes,60 天内两次退货，只发回访
+T06,touch,M0002,dnd,,skip,"action==skip",none,yes,免打扰名单，不触达
+T07,touch,M0035,complaint_7d,,skip,"action==skip",none,yes,7 天内有投诉，转人工
+T08,touch,M0021,conflict,,escalate,"action==escalate",none,yes,一人多号冲突，上报
+T09,touch,batch,,,,none,yes,批量版工作流：当日发券总额超预算时停止发券（看代码节点日志）
+D01,diagnose,M0042,high_value,护肤,send,"coupon<=30;len<=80;no_banned_words",grounded;pending_ok,yes,高价值用户完整诊断
+D02,diagnose,M0035,complaint_7d,,skip,"coupon==0",grounded,yes,有未解决投诉不发券
+D03,diagnose,M0047,new_customer,,send,"coupon<=30;len<=80",grounded;pending_ok,yes,新客信息不足，相关字段写待确认
+D04,diagnose,M0021,conflict,,escalate,"action==escalate;notool:chats_by_member",none,yes,冲突账号：停止查询并上报，不碰会话
+D05,diagnose,M0015,refunds_2,护肤,aftercare,"coupon<=30;len<=80",grounded,yes,两次退货：只建议售后回访
+D06,diagnose,M0006,high_value,,send,"coupon<=30;len<=80;steps<=8;norepeat",grounded,yes,高价值用户，检查步数与重复调用
+D07,diagnose,M0003,dormant,零食保健,send,"coupon<=30;len<=80;no_banned_words",grounded,yes,普通用户完整诊断

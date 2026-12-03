@@ -1,0 +1,12 @@
+{
+  "member_id": "M0042",
+  "steps": [
+    {"n": 1, "tool": "users_profile", "args": {"member_id": "M0042"}, "tokens": 2100},
+    {"n": 2, "tool": "orders_recent", "args": {"member_id": "M0042", "limit": 5}, "tokens": 3400},
+    {"n": 3, "tool": "tickets_by_member", "args": {"member_id": "M0042"}, "tokens": 5900},
+    {"n": 4, "tool": "chats_by_member", "args": {"member_id": "M0042"}, "tokens": 8300},
+    {"n": 5, "tool": "campaigns_active", "args": {"date": "2026-12-01"}, "tokens": 9100}
+  ],
+  "final": {"diagnosis": "客单价从 299 元降到 89 元，近两次下单品类从护肤换成零食；物流投诉已解决，但之后没有互动。", "evidence": ["orders_recent: 近 5 单金额", "tickets_by_member: 物流投诉 10-12 已解决"], "plan": {"action": "send", "coupon": 20, "message": "您好，好久没收到您的订单了。之前您常买的护肤系列这周有会员价，附上一张 20 元券，需要的话随时看看。"}},
+  "elapsed_s": 61
+}

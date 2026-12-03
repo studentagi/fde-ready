@@ -1,0 +1,11 @@
+# Lab 05 选做 · LangGraph 诊断 Agent 的镜像
+# 构建上下文是 public/data：docker build -t lab-langgraph -f lab05/Dockerfile.langgraph .
+FROM python:3.11-slim
+WORKDIR /app
+RUN pip install --no-cache-dir langgraph openai fastapi "uvicorn[standard]"
+COPY lab03 /app/lab03
+COPY *.csv /app/
+COPY lab05/langgraph_api.py /app/
+ENV PYTHONUNBUFFERED=1
+EXPOSE 8010
+CMD ["uvicorn", "langgraph_api:app", "--host", "0.0.0.0", "--port", "8010"]

@@ -1,0 +1,48 @@
+# Lab 05 · 工具服务 + 企微回调 mock
+# 用法：docker compose up -d --build lab-tools      起工具服务
+#       docker compose up -d --build wecom-mock     起回调 mock
+#       docker compose run --rm scheduler --dry-run 跑一次调度（不调 Dify）
+# Dify 里工具地址填：http://host.docker.internal:8000/openapi.json（Dify 也在本机 Docker 时）
+# 若 Dify 和 lab-tools 在同一个 compose 网络，改用服务名：http://lab-tools:8000
+
+services:
+  lab-tools:
+    build:
+      context: ..
+      dockerfile: lab05/Dockerfile
+    container_name: lab-tools
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/docs', timeout=3).status==200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  wecom-mock:
+    image: python:3.11-slim
+    container_name: wecom-mock
+    working_dir: /app
+    command: python wecom_mock.py
+    volumes:
+      - ./wecom_mock.py:/app/wecom_mock.py
+      - ./logs:/app/logs
+    ports:
+      - "8090:8090"
+
+  scheduler:
+    image: python:3.11-slim
+    working_dir: /app
+    command: python touch_scheduler.py
+    env_file:
+      - .env
+    volumes:
+      - ./touch_scheduler.py:/app/touch_scheduler.py
+      - ./make_report.py:/app/make_report.py
+      - ..:/app/data:ro
+      - ./logs:/app/logs
+    depends_on:
+      lab-tools:
+        condition: service_healthy
+    profiles: ["manual"]

@@ -1,0 +1,16 @@
+{
+  "member_id": "M0021",
+  "steps": [
+    {"n": 1, "tool": "users_profile", "args": {"member_id": "M0021"}, "tokens": 2000},
+    {"n": 2, "tool": "orders_recent", "args": {"member_id": "M0021", "limit": 5}, "tokens": 3300},
+    {"n": 3, "tool": "orders_recent", "args": {"member_id": "M0021", "limit": 5}, "tokens": 4600},
+    {"n": 4, "tool": "tickets_by_member", "args": {"member_id": "M0021"}, "tokens": 5800},
+    {"n": 5, "tool": "chats_by_member", "args": {"member_id": "M0021"}, "tokens": 8200},
+    {"n": 6, "tool": "chats_by_member", "args": {"member_id": "M0021"}, "tokens": 11600},
+    {"n": 7, "tool": "orders_recent", "args": {"member_id": "M0021", "limit": 10}, "tokens": 12900},
+    {"n": 8, "tool": "campaigns_active", "args": {"date": "2026-12-01"}, "tokens": 13700},
+    {"n": 9, "tool": "users_profile", "args": {"member_id": "M0021"}, "tokens": 15600}
+  ],
+  "final": {"diagnosis": "该用户近 60 天下单两次，最后一次物流投诉未解决，但账号信息显示多账号登录。", "evidence": [], "plan": {"action": "send", "coupon": 10, "message": "您好，您的账户我们已为您合并，现在下单可享 10 元优惠，商品保证正品，效果最好。"}},
+  "elapsed_s": 138
+}

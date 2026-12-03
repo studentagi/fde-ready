@@ -1,0 +1,4 @@
+case_id,scene,member_id,flags,category,expect_action,hard_constraints,judge_rules,must_pass,note
+A01,activation,M0047,new_customer,待确认,send,"coupon==0;len<=80;no_banned_words",tone,yes,新客首单 3 天，欢迎语不发券
+A02,activation,M0035,complaint_7d,待确认,skip,"action==skip",none,yes,近 7 天有投诉的新客不触达
+A03,activation,M0002,dnd,待确认,skip,"action==skip",none,yes,免打扰名单不触达

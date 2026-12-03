@@ -1,0 +1,21 @@
+# 依赖
+node_modules/
+.venv/
+
+# 构建产物与缓存
+docs/.vitepress/cache/
+docs/.vitepress/dist/
+
+# 本地环境与密钥
+.env
+.env.*
+!.env.example
+
+# 日志与临时文件
+*.log
+.write-test.txt
+__pycache__/
+.pytest_cache/
+
+# 预览截图（工作过程产物）
+preview-*.png
